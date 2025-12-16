@@ -1,0 +1,65 @@
+# This file is a template, and might need editing before it works on your project.
+# To contribute improvements to CI/CD templates, please follow the Development guide at:
+# https://docs.gitlab.com/ee/development/cicd/templates.html
+# This specific template is located at:
+# https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Python.gitlab-ci.yml
+
+# Official language image. Look for the different tagged releases at:
+# https://hub.docker.com/r/library/python/tags/
+image: python:3.10.0
+
+stages:
+  - build_linux
+  - build_macos
+  - deploy
+
+before_script:
+  - python -V
+  - pip install -r requirements.txt
+  - echo "Installing PyInstaller..."
+  - pip install pyinstaller
+  - pip install --upgrade pyinstaller
+  - echo "PyInstaller installed successfully."
+  - echo "Installing Py2app..."
+  - pip install py2app
+  - pip install --upgrade py2app
+  - echo "Py2app installed successfully."
+
+#linux executable
+build_linux:
+  stage: build_linux
+  script:
+    - echo "Building Linux executable..."
+    - echo "Compiling the code..."
+    - cd $CI_PROJECT_DIR/src/ 
+    - pyinstaller --onefile main.py 
+    - echo "Linux executable built successfully."
+  artifacts:
+    paths:
+      - $CI_PROJECT_DIR/dist/*
+  # only:
+  #   - main
+
+#mac executable
+build_macos:
+  stage: build_macos
+  script:
+    - echo "Building macOS application bundle..."
+    - cd $CI_PROJECT_DIR/src/ 
+    - py2applet --make-setup main.py
+    - python setup.py py2app 
+  artifacts:
+    paths:
+      - $CI_PROJECT_DIR/dist/*
+  # only:
+  #   - main
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploying..."
+    # Add deployment steps
+  # only:
+  #   - main
+
+# Add more stages or customize as needed
